@@ -33,6 +33,34 @@ Problems to solve before training:
   have its diacritics removed too.
 - Some of the reviews read like machine translations from English.
 
+## Cleaning
+
+`src/prepare_data.py` turns the raw data into the sets used for training:
+
+| Step | train | test |
+|---|---|---|
+| Raw reviews | 17,941 | 11,005 |
+| Remove reviews without text | 17,651 | 11,005 |
+| Keep only movie reviews | 11,894 | 9,616 |
+| Remove duplicates | 11,712 | 9,485 |
+| Remove from train what is also in test | 11,662 | 9,485 |
+
+HTML tags and links are removed from the text. Two reviews are duplicates if they
+contain the same words, ignoring case and punctuation.
+
+A review is kept if it mentions movie words (film, actor, regizor...) at least as
+often as product words (telefon, baterie, livrare...). This is a simple rule, so
+it makes mistakes in both directions: it loses movie reviews that never use one of
+the movie words, and it keeps a few reviews of TVs that are "good for movies".
+
+15% of train is then set aside for validation, with the same class balance:
+
+| Set | Reviews | Negative | Positive |
+|---|---|---|---|
+| train | 9,912 | 44.9% | 55.1% |
+| validation | 1,750 | 44.9% | 55.1% |
+| test | 9,485 | 45.8% | 54.2% |
+
 ## How to run
 
 ```bash
@@ -43,12 +71,15 @@ pip install -r requirements.txt
 
 python src/data_loading.py    # download the data
 python src/explore.py         # print statistics, save the figures
+python src/prepare_data.py    # clean, filter and split the data
+
+python -m pytest              # run the tests
 ```
 
 ## Progress
 
 - [x] Data loading and first exploration
-- [ ] Cleaning and movie review selection
+- [x] Cleaning and movie review selection
 - [ ] Text preprocessing (NLTK, spaCy)
 - [ ] TF-IDF baseline (scikit-learn)
 - [ ] Classic model comparison and tuning
