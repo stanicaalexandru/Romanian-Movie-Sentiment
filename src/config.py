@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
+PROCESSED_DIR = ROOT / "data" / "processed"
 FIGURES_DIR = ROOT / "reports" / "figures"
 
 # RoSent: Romanian product and movie reviews, 0 = negative, 1 = positive
@@ -13,3 +14,8 @@ DATASET_URL = (
 )
 SPLITS = ("train", "test")
 LABEL_NAMES = {0: "negative", 1: "positive"}
+
+# Share of the train split kept aside for choosing between models
+VALIDATION_SIZE = 0.15
+# Fixed seed, so that every run gives the same split
+RANDOM_STATE = 42
