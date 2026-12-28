@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Datasets are downloaded by the code, never committed
+data/
+
+# Trained models are too large for git
+models/
+
+# Editors / OS
+.vscode/
+.vs/
+.idea/
+Thumbs.db
+.DS_Store
