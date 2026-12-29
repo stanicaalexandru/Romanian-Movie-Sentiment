@@ -61,6 +61,33 @@ the movie words, and it keeps a few reviews of TVs that are "good for movies".
 | validation | 1,750 | 44.9% | 55.1% |
 | test | 9,485 | 45.8% | 54.2% |
 
+## Text preprocessing
+
+`src/preprocess.py` saves three versions of every review, so that we can measure
+which one helps the models most:
+
+| Version | How | "filmele", "placut" become | Different words in train |
+|---|---|---|---|
+| words | NLTK tokenizer, without stopwords | filmele, placut | 42,704 |
+| stems | words + NLTK Snowball stemmer | film, placut | 25,800 |
+| lemmas | spaCy `ro_core_news_sm`, without stopwords | film, place | 35,653 |
+
+Choices made for sentiment analysis:
+
+- Negations and intensifiers (nu, nici, fara, foarte, prea...) stay in the text,
+  although NLTK lists them as stopwords. Without them, "nu e bun" equals "e bun".
+- "n-am" is rewritten as "nu am", otherwise the negation would be lost.
+- Digits stay, because of ratings such as "nota 10".
+
+The spaCy model was trained on text with diacritics and our reviews have none, so
+some lemmas are wrong or incomplete: "ingrozitoare" is not reduced to "ingrozitor".
+
+These are the lemmas that separate the two classes best in train. "risipa 62.7×"
+means that the share of negative reviews containing it is 62.7 times higher than
+the share of positive ones. Only words found in at least 50 reviews are included.
+
+![Words specific to each class](reports/figures/top_words.png)
+
 ## How to run
 
 ```bash
@@ -68,10 +95,13 @@ python -m venv .venv
 .venv\Scripts\activate        # Windows
 source .venv/bin/activate     # Linux / macOS
 pip install -r requirements.txt
+python -m spacy download ro_core_news_sm
 
 python src/data_loading.py    # download the data
 python src/explore.py         # print statistics, save the figures
 python src/prepare_data.py    # clean, filter and split the data
+python src/preprocess.py      # words, stems and lemmas (a few minutes)
+python src/explore_words.py   # most specific words per class
 
 python -m pytest              # run the tests
 ```
@@ -80,7 +110,7 @@ python -m pytest              # run the tests
 
 - [x] Data loading and first exploration
 - [x] Cleaning and movie review selection
-- [ ] Text preprocessing (NLTK, spaCy)
+- [x] Text preprocessing (NLTK, spaCy)
 - [ ] TF-IDF baseline (scikit-learn)
 - [ ] Classic model comparison and tuning
 - [ ] Romanian BERT (Hugging Face)
