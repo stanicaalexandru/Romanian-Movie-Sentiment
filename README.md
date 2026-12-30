@@ -88,6 +88,31 @@ the share of positive ones. Only words found in at least 50 reviews are included
 
 ![Words specific to each class](reports/figures/top_words.png)
 
+## Baseline: TF-IDF + Logistic Regression
+
+`src/baseline.py` turns every review into TF-IDF weights and trains a Logistic
+Regression on each version of the text. Results on the validation set:
+
+| Text | Single words: accuracy | macro F1 | Words and pairs: accuracy | macro F1 |
+|---|---|---|---|---|
+| raw text | 87.6% | 0.874 | 87.4% | 0.871 |
+| words | 87.3% | 0.871 | 88.3% | 0.881 |
+| **stems** | 87.3% | 0.871 | **89.0%** | **0.888** |
+| lemmas | 87.0% | 0.868 | 88.0% | 0.878 |
+
+A model that always answers "positive" gets 55.1% accuracy and 0.355 macro F1.
+
+- Pairs such as "nu bun" help once the stopwords are gone.
+- The versions are close: validation has 1,750 reviews, so differences of about one
+  percentage point can be luck.
+- The best model gets 94.3% on train and 89.0% on validation, so it overfits a
+  little. Tuning its regularization is the next step.
+- It recognises 92% of the positive reviews, but only 85% of the negative ones.
+  Some of the missed ones are ironic: "e un film foarte bun. recomandat celor care
+  sufera de insomie".
+
+![Confusion matrix](reports/figures/baseline_confusion_matrix.png)
+
 ## How to run
 
 ```bash
@@ -102,6 +127,7 @@ python src/explore.py         # print statistics, save the figures
 python src/prepare_data.py    # clean, filter and split the data
 python src/preprocess.py      # words, stems and lemmas (a few minutes)
 python src/explore_words.py   # most specific words per class
+python src/baseline.py        # TF-IDF + Logistic Regression
 
 python -m pytest              # run the tests
 ```
@@ -111,7 +137,7 @@ python -m pytest              # run the tests
 - [x] Data loading and first exploration
 - [x] Cleaning and movie review selection
 - [x] Text preprocessing (NLTK, spaCy)
-- [ ] TF-IDF baseline (scikit-learn)
+- [x] TF-IDF baseline (scikit-learn)
 - [ ] Classic model comparison and tuning
 - [ ] Romanian BERT (Hugging Face)
 - [ ] Final evaluation and error analysis
