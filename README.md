@@ -113,6 +113,30 @@ A model that always answers "positive" gets 55.1% accuracy and 0.355 macro F1.
 
 ![Confusion matrix](reports/figures/baseline_confusion_matrix.png)
 
+## Model comparison and tuning
+
+`src/tune_models.py` tunes three models on the stems. Every combination of settings
+is scored with 5-fold cross-validation on train, then the best one of each model is
+checked on validation:
+
+| Model | Cross-validation macro F1 | Validation macro F1 | Validation accuracy |
+|---|---|---|---|
+| Baseline before tuning | 0.867 | 0.888 | 89.0% |
+| Naive Bayes | 0.872 ± 0.006 | 0.891 | 89.3% |
+| **Logistic Regression** | **0.878 ± 0.009** | 0.883 | 88.5% |
+| Linear SVM | 0.877 ± 0.008 | 0.886 | 88.8% |
+
+- The three models are practically tied: the differences are smaller than the
+  variation between folds.
+- Tuning helps in cross-validation (0.867 to 0.878), but not on validation (0.888 to
+  0.883). The gain is too small to be sure that it is real.
+- All three prefer groups of up to three words.
+- Logistic Regression is kept for the next steps. It has the best cross-validation
+  score, its word weights are easy to explain, and it gives probabilities.
+
+Classic models seem to stop at about 0.88. They count words without understanding
+the sentence, so the next step is a model that reads the context: BERT.
+
 ## How to run
 
 ```bash
@@ -128,6 +152,7 @@ python src/prepare_data.py    # clean, filter and split the data
 python src/preprocess.py      # words, stems and lemmas (a few minutes)
 python src/explore_words.py   # most specific words per class
 python src/baseline.py        # TF-IDF + Logistic Regression
+python src/tune_models.py     # compare and tune three models (a few minutes)
 
 python -m pytest              # run the tests
 ```
@@ -138,6 +163,6 @@ python -m pytest              # run the tests
 - [x] Cleaning and movie review selection
 - [x] Text preprocessing (NLTK, spaCy)
 - [x] TF-IDF baseline (scikit-learn)
-- [ ] Classic model comparison and tuning
+- [x] Classic model comparison and tuning
 - [ ] Romanian BERT (Hugging Face)
 - [ ] Final evaluation and error analysis
